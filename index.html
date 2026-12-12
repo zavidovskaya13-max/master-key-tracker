@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Система «Мастер-Ключ» — Интерактивный трекер</title>
+<style>
+  :root {
+    --bg-cream: #fbfaf6;
+    --sky-blue: #9bbbc6;
+    --sky-dark: #7ba1ae;
+    --sand-light: #f3e2c7;
+    --sand-border: #d5b284;
+    --sea-mint: #a4d2ce;
+    --sea-soft: #d9ecea;
+    --sea-border: #8ebdb9;
+    --text-main: #2f4347;
+    --text-muted: #556e70;
+    --white: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: 16px;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    background-color: var(--sky-blue);
+    color: var(--white);
+    padding: 22px 24px;
+    border-radius: 16px;
+    border-bottom: 3px solid var(--sand-border);
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-title h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .header-title p {
+    font-size: 0.9rem;
+    color: var(--sand-light);
+  }
+
+  .progress-pill {
+    background-color: rgba(255, 255, 255, 0.22);
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .progress-bar-wrap {
+    width: 140px;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background-color: var(--sand-light);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Navigation */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    background: var(--white);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--sea-border);
+  }
+
+  .nav-btn {
+    background-color: var(--sea-soft);
+    border: 1px solid var(--sea-border);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background-color: var(--sea-mint);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .week-select {
+    flex: 1;
+    max-width: 340px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--sky-blue);
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Main Card */
+  .card {
+    background-color: var(--white);
+    border: 2px solid var(--sea-border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(47, 67, 71, 0.05);
+  }
+
+  .card-top {
+    background-color: var(--sky-blue);
+    color: var(--white);
+    padding: 20px 24px;
+    border-bottom: 2.5px solid var(--sand-border);
+  }
+
+  .stage-badge {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.24);
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .week-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sand-light);
+    letter-spacing: 1.2px;
+    margin-bottom: 4px;
+  }
+
+  .exercise-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .card-body {
+    padding: 20px 24px;
+    background-color: var(--bg-cream);
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 620px) {
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .info-box {
+    background-color: var(--white);
+    border: 1.5px solid #d8e5e4;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .info-box.sand {
+    border-color: var(--sand-border);
+    background-color: #fffdf9;
+  }
+
+  .info-box h3 {
+    font-size: 0.8rem;
+    letter-spacing: 0.9px;
+    color: var(--sky-dark);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .info-box.sand h3 {
+    color: #8c6d46;
+  }
+
+  .info-box p {
+    font-size: 1rem;
+    color: var(--text-main);
+  }
+
+  /* Timer Widget */
+  .timer-box {
+    background-color: var(--sand-light);
+    border: 1.5px solid var(--sand-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .timer-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .timer-display {
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #4a3b28;
+    background: var(--white);
+    padding: 6px 16px;
+    border-radius: 10px;
+    border: 1.5px solid var(--sand-border);
+  }
+
+  .timer-presets {
+    display: flex;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--sand-border);
+    color: #5b4932;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preset-btn.active {
+    background: #8c6d46;
+    color: var(--white);
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .ctrl-btn:hover {
+    opacity: 0.9;
+  }
+
+  .btn-start {
+    background-color: var(--sky-dark);
+    color: var(--white);
+  }
+
+  .btn-reset {
+    background-color: var(--white);
+    color: #5b4932;
+    border: 1px solid var(--sand-border);
+  }
+
+  /* Days Tracker */
+  .tracker-section {
+    background-color: var(--sea-soft);
+    padding: 18px 24px;
+    border-top: 1.5px solid var(--sea-border);
+  }
+
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .tracker-header span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #2c4244;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+
+  .day-btn {
+    background-color: var(--white);
+    border: 2px solid var(--sky-blue);
+    border-radius: 10px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .day-btn .day-name {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-main);
+  }
+
+  .day-btn .day-check {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    line-height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--sea-border);
+    font-size: 0.9rem;
+    color: transparent;
+  }
+
+  .day-btn.done {
+    background-color: var(--sky-blue);
+    border-color: var(--sky-dark);
+  }
+
+  .day-btn.done .day-name {
+    color: var(--white);
+  }
+
+  .day-btn.done .day-check {
+    background-color: var(--sand-light);
+    border-color: var(--sand-border);
+    color: #4a3b28;
+    font-weight: bold;
+  }
+
+  /* Notes */
+  .notes-section {
+    background-color: var(--white);
+    border: 1.5px solid var(--sea-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .notes-section label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #8c6d46;
+    margin-bottom: 8px;
+  }
+
+  .notes-textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--sand-border);
+    background-color: var(--bg-cream);
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    resize: vertical;
+  }
+
+  .notes-textarea:focus {
+    outline: none;
+    border-color: var(--sky-dark);
+  }
+
+  /* Overview Grid */
+  .overview-box {
+    background-color: var(--white);
+    border: 1.5px solid var(--sea-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+
+  .overview-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .weeks-map {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+  }
+
+  @media (max-width: 540px) {
+    .weeks-map {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  .map-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1.5px solid var(--sea-border);
+    background-color: var(--bg-cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text-main);
+  }
+
+  .map-cell.active {
+    border: 2.5px solid var(--sky-dark);
+    background-color: var(--sand-light);
+  }
+
+  .map-cell.completed {
+    background-color: var(--sea-mint);
+    color: #1f3335;
+  }
+
+  .map-dots {
+    font-size: 0.55rem;
+    letter-spacing: 1px;
+    margin-top: 2px;
+    color: var(--sky-dark);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-title">
+      <h1>🗝️ СИСТЕМА «МАСТЕР-КЛЮЧ»</h1>
+      <p>Чарльз Ф. Энел • Интерактивный трекер на 24 недели</p>
+    </div>
+    <div class="progress-pill">
+      <div id="overallStats">Выполнено: 0 / 168 дней</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="overallBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn">← Пред.</button>
+    <select class="week-select" id="weekSelect"></select>
+    <button class="nav-btn" id="nextBtn">След. →</button>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <div class="stage-badge" id="stageBadge">Этап I</div>
+      <div class="week-label" id="weekLabel">НЕДЕЛЯ 01 ИЗ 24</div>
+      <h2 class="exercise-title" id="exerciseTitle">Физическая неподвижность</h2>
+    </div>
+
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>Суть практики</h3>
+          <p id="practiceDesc"></p>
+        </div>
+        <div class="info-box sand">
+          <h3>Зачем это нужно</h3>
+          <p id="practiceWhy"></p>
+        </div>
+      </div>
+
+      <div class="timer-box">
+        <div class="timer-left">
+          <div class="timer-display" id="timerDisplay">15:00</div>
+          <div>
+            <div style="font-size: 0.8rem; font-weight: 700; color: #5b4932; margin-bottom: 4px;">ТАЙМЕР ПРАКТИКИ</div>
+            <div class="timer-presets">
+              <button class="preset-btn active" data-min="15">15 мин</button>
+              <button class="preset-btn" data-min="20">20 мин</button>
+              <button class="preset-btn" data-min="30">30 мин</button>
+            </div>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button class="ctrl-btn btn-start" id="timerToggle">Старт</button>
+          <button class="ctrl-btn btn-reset" id="timerReset">Сброс</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tracker-section">
+      <div class="tracker-header">
+        <span>ТРЕКЕР НЕДЕЛИ (15–30 МИН ЕЖЕДНЕВНО)</span>
+        <span id="weekCount">0 / 7 дней</span>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+  </div>
+
+  <div class="notes-section">
+    <label for="weekNotes">ЛИЧНЫЕ ЗАМЕТКИ И НАБЛЮДЕНИЯ ПО ЭТОЙ НЕДЕЛЕ</label>
+    <textarea class="notes-textarea" id="weekNotes" placeholder="Запишите сюда свои ощущения, сложности или инсайты после практики..."></textarea>
+  </div>
+
+  <div class="overview-box">
+    <div class="overview-title">Карта всех 24 недель (нажмите для перехода)</div>
+    <div class="weeks-map" id="weeksMap"></div>
+  </div>
+</div>
+
+<script>
+  const weeksData = [
+    { num: 1, stage: "Этап I • Контроль тела и эмоций", title: "Физическая неподвижность", desc: "Сидеть абсолютно неподвижно, подавляя любые импульсы пошевелиться или почесаться.", why: "Научить тело подчиняться разуму, а не случайным импульсам." },
+    { num: 2, stage: "Этап I • Контроль тела и эмоций", title: "Остановка мыслей", desc: "В неподвижной позе сдерживать любые мысли, удерживая паузу и тишину в голове.", why: "Увидеть хаос в уме и научиться фильтровать поток мыслей." },
+    { num: 3, stage: "Этап I • Контроль тела и эмоций", title: "Полное расслабление", desc: "Сидя неподвижно, сознательно снять зажимы и напряжение со всех мышц и нервов тела.", why: "Убрать физическое напряжение, которое блокирует свободную работу ума." },
+    { num: 4, stage: "Этап I • Контроль тела и эмоций", title: "Отказ от негатива", desc: "В состоянии покоя мысленно отпустить страх, злость, зависть, обиды и тревоги.", why: "Освободить сознание от разрушительных установок." },
+    { num: 5, stage: "Этап II • Внимание и визуализация", title: "Приятное место", desc: "Детально воссоздать в памяти знакомое место, вызывающее тёплые эмоции (деревья, здания, людей).", why: "Научиться удерживать в голове сложный, но комфортный образ." },
+    { num: 6, stage: "Этап II • Внимание и визуализация", title: "Фотография", desc: "10 минут внимательно изучать любое фото, затем закрыть глаза и восстановить все детали.", why: "Натренировать точность внимания и фотографическую память." },
+    { num: 7, stage: "Этап II • Внимание и визуализация", title: "Образ друга", desc: "Представить близкого человека, обстановку вокруг, завести с ним диалог и увидеть улыбку.", why: "Оживить статичную картинку, добавив в воображение динамику и эмоции." },
+    { num: 8, stage: "Этап II • Внимание и визуализация", title: "Линкор (Причина и следствие)", desc: "Представить корабль и отмотать его историю назад: верфи, заводы, рудники, чертежи и идею конструктора.", why: "Увидеть, что любая материальная вещь начинается с невидимой мысли." },
+    { num: 9, stage: "Этап II • Внимание и визуализация", title: "Рост цветка", desc: "Проследить, как из семечка в земле прорастает и распускается любимый цветок, ощутить его аромат.", why: "Научиться проживать процесс созидания всеми органами чувств." },
+    { num: 10, stage: "Этап III • Концентрация и абстракции", title: "Геометрическая фигура", desc: "Нарисовать в уме квадрат, вписать круг, точку, вытянуть в конус и менять цвета (белый, красный, жёлтый).", why: "Развить высшую степень концентрации на абстрактном объекте." },
+    { num: 11, stage: "Этап III • Концентрация и абстракции", title: "Вера без ограничений", desc: "Размышлять над фразой: «Всё, чего ни будете просить, верьте, что получите — и будет вам».", why: "Снять внутренние лимиты и сомнения в возможности результата." },
+    { num: 12, stage: "Этап III • Концентрация и абстракции", title: "Связь с Вселенским Разумом", desc: "Расслабиться и осознать, что способность мыслить — это прямой контакт с бесконечной силой.", why: "Избавиться от ощущения бессилия перед обстоятельствами." },
+    { num: 13, stage: "Этап III • Концентрация и абстракции", title: "Единство части и целого", desc: "Осознать, что ваше «Я» (сознание) по природе идентично Высшему Разуму, разница лишь в масштабе.", why: "Принять ответственность за свою жизнь как творец, а не жертва." },
+    { num: 14, stage: "Этап III • Концентрация и абстракции", title: "Концентрация на Гармонии", desc: "Глубоко погрузиться в чувство внутренней гармонии, отбросив всё лишнее.", why: "Выровнять внутренний фон, так как хаос в голове порождает хаос в делах." },
+    { num: 15, stage: "Этап III • Концентрация и абстракции", title: "Проницательность и действие", desc: "Осознать, что знание бесполезно без применения, и составить план решения актуальной задачи.", why: "Перевести теорию в осознанную привычку действовать." },
+    { num: 16, stage: "Этап III • Концентрация и абстракции", title: "Состояние вместо вещей", desc: "Осознать, что счастье и достаток — это сначала состояние ума, а вещи — лишь следствие.", why: "Перестать гнаться за внешним и сфокусироваться на внутреннем состоянии." },
+    { num: 17, stage: "Этап IV • Мастерство и реализация", title: "Концентрация без усилия", desc: "Думать о цели спокойно и расслабленно (о смелости вместо борьбы со страхом, об изобилии вместо нужды).", why: "Убрать напряжение и тревогу, которые блокируют результат." },
+    { num: 18, stage: "Этап IV • Мастерство и реализация", title: "Закон семени", desc: "Помнить: какой образ (семя) посеешь в мыслях, такой результат (плод) и пожнёшь в реальности.", why: "Строго фильтровать ежедневные мысли." },
+    { num: 19, stage: "Этап IV • Мастерство и реализация", title: "Обманчивость видимого", desc: "Осознать, что внешняя картина обманчива (Земля кажется плоской) и любая проблема изменчива.", why: "Не пасовать перед текущими трудностями." },
+    { num: 20, stage: "Этап IV • Мастерство и реализация", title: "Погружение в Тишину", desc: "Уйти в глубокую ментальную тишину, осознавая себя частью бесконечного Духа.", why: "Находить в тишине ответы на финансовые, физические и личные вопросы." },
+    { num: 21, stage: "Этап IV • Мастерство и реализация", title: "Истина делает свободным", desc: "Концентрироваться на том, что правильный метод мышления устраняет любые преграды на пути к успеху.", why: "Закрепить уверенность в силе своего внутреннего потенциала." },
+    { num: 22, stage: "Этап IV • Мастерство и реализация", title: "Диалог с Источником", desc: "Осознать, что Высшая Сила «ближе, чем дыхание», и настроиться на вдохновение перед действием.", why: "Действовать из состояния вдохновения и ясности, а не из суеты." },
+    { num: 23, stage: "Этап IV • Мастерство и реализация", title: "Идея денег и служения", desc: "Осознать, что человек — это дух, имеющий тело, а суть денег — это польза и служение людям.", why: "Убрать денежные блоки и расти через ценность для мира." },
+    { num: 24, stage: "Этап IV • Мастерство и реализация", title: "Закрепление и синтез", desc: "Оценить пройденный путь и повторно выполнить тест с фотографией (как на 6-й неделе).", why: "Проверить, насколько выросла сила внимания за полгода." }
+  ];
+
+  const dayNames = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const STORAGE_KEY = "master_key_tracker_v1";
+
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    currentWeek: 0,
+    days: Array(24).fill(null).map(() => Array(7).fill(false)),
+    notes: Array(24).fill("")
+  };
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // Elements
+  const weekSelect = document.getElementById("weekSelect");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const stageBadge = document.getElementById("stageBadge");
+  const weekLabel = document.getElementById("weekLabel");
+  const exerciseTitle = document.getElementById("exerciseTitle");
+  const practiceDesc = document.getElementById("practiceDesc");
+  const practiceWhy = document.getElementById("practiceWhy");
+  const daysGrid = document.getElementById("daysGrid");
+  const weekCount = document.getElementById("weekCount");
+  const weekNotes = document.getElementById("weekNotes");
+  const weeksMap = document.getElementById("weeksMap");
+  const overallStats = document.getElementById("overallStats");
+  const overallBar = document.getElementById("overallBar");
+
+  // Populate dropdown
+  weeksData.forEach((w, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `Неделя ${String(w.num).padStart(2, "0")} — ${w.title}`;
+    weekSelect.appendChild(opt);
+  });
+
+  function render() {
+    const idx = state.currentWeek;
+    const data = weeksData[idx];
+
+    weekSelect.value = idx;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === weeksData.length - 1;
+
+    stageBadge.textContent = data.stage;
+    weekLabel.textContent = `НЕДЕЛЯ ${String(data.num).padStart(2, "0")} ИЗ 24`;
+    exerciseTitle.textContent = data.title;
+    practiceDesc.textContent = data.desc;
+    practiceWhy.textContent = data.why;
+
+    // Days
+    daysGrid.innerHTML = "";
+    const weekDays = state.days[idx];
+    let doneCount = 0;
+
+    dayNames.forEach((dName, dIdx) => {
+      const isDone = weekDays[dIdx];
+      if (isDone) doneCount++;
+      const btn = document.createElement("div");
+      btn.className = "day-btn" + (isDone ? " done" : "");
+      btn.innerHTML = `<span class="day-name">${dName}</span><span class="day-check">${isDone ? "✓" : ""}</span>`;
+      btn.onclick = () => {
+        state.days[idx][dIdx] = !state.days[idx][dIdx];
+        saveState();
+        render();
+      };
+      daysGrid.appendChild(btn);
+    });
+
+    weekCount.textContent = `${doneCount} / 7 дней`;
+    weekNotes.value = state.notes[idx] || "";
+
+    // Overall progress
+    let totalDone = 0;
+    state.days.forEach(arr => arr.forEach(v => { if (v) totalDone++; }));
+    overallStats.textContent = `Выполнено: ${totalDone} / 168 дней`;
+    overallBar.style.width = `${Math.round((totalDone / 168) * 100)}%`;
+
+    // Map
+    weeksMap.innerHTML = "";
+    weeksData.forEach((w, wIdx) => {
+      const wDone = state.days[wIdx].filter(Boolean).length;
+      const cell = document.createElement("div");
+      cell.className = "map-cell" + (wIdx === idx ? " active" : "") + (wDone === 7 ? " completed" : "");
+      cell.innerHTML = `<span>${String(w.num).padStart(2, "0")}</span><span class="map-dots">${wDone}/7</span>`;
+      cell.title = `Неделя ${w.num}: ${w.title}`;
+      cell.onclick = () => {
+        state.currentWeek = wIdx;
+        saveState();
+        render();
+      };
+      weeksMap.appendChild(cell);
+    });
+  }
+
+  prevBtn.onclick = () => {
+    if (state.currentWeek > 0) {
+      state.currentWeek--;
+      saveState();
+      render();
+    }
+  };
+
+  nextBtn.onclick = () => {
+    if (state.currentWeek < weeksData.length - 1) {
+      state.currentWeek++;
+      saveState();
+      render();
+    }
+  };
+
+  weekSelect.onchange = (e) => {
+    state.currentWeek = parseInt(e.target.value, 10);
+    saveState();
+    render();
+  };
+
+  weekNotes.oninput = (e) => {
+    state.notes[state.currentWeek] = e.target.value;
+    saveState();
+  };
+
+  // Timer Logic with Web Audio Bell
+  let selectedMinutes = 15;
+  let remainingSeconds = 15 * 60;
+  let timerInterval = null;
+
+  const timerDisplay = document.getElementById("timerDisplay");
+  const timerToggle = document.getElementById("timerToggle");
+  const timerReset = document.getElementById("timerReset");
+  const presetBtns = document.querySelectorAll(".preset-btn");
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    timerDisplay.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function playSoftBell() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(528, ctx.currentTime);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 2.5);
+    } catch (e) {}
+  }
+
+  presetBtns.forEach(btn => {
+    btn.onclick = () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerToggle.textContent = "Старт";
+      presetBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedMinutes = parseInt(btn.dataset.min, 10);
+      remainingSeconds = selectedMinutes * 60;
+      updateTimerDisplay();
+    };
+  });
+
+  timerToggle.onclick = () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerToggle.textContent = "Продолжить";
+    } else {
+      timerToggle.textContent = "Пауза";
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerToggle.textContent = "Старт";
+          playSoftBell();
+          alert("Время практики завершено! Не забудьте отметить сегодняшний день.");
+        }
+      }, 1000);
+    }
+  };
+
+  timerReset.onclick = () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerToggle.textContent = "Старт";
+    remainingSeconds = selectedMinutes * 60;
+    updateTimerDisplay();
+  };
+
+  render();
+</script>
+</body>
+</html>

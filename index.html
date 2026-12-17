@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23b8d4e3'/%3E%3Cpolygon points='90,40 110,120 70,120' fill='white'/%3E%3Ctext x='90' y='160' font-size='20' fill='white' text-anchor='middle'%3EПА%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDM4MCAxODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgImlleA1ST0I6IltkYXRlJyk6IltqYXJpYWxFcnIrMV0iPjxnIGlkPSJQYXRoLUlEIiBjeD0iMTQiIGN5PSIxIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtcmFmdC1yYXRlodGVyPSIyIiBmaWxsPSIjZGF0ZSI+v2WhG3QlBOiEn2U8LZz48L3N2Zz4=">
 
@@ -497,6 +498,20 @@
     overflow-wrap: break-word;
     hyphens: auto;
     white-space: normal;
+  }
+
+  @media (max-width: 480px) {
+    h1, h2, h3 { font-size: 16px !important; }
+    .week-header, .week-title { padding: 10px !important; }
+    button { font-size: 14px !important; padding: 8px 12px !important; }
+    .container, .card { padding: 10px !important; margin: 5px !important; }
+  }
+
+  .week-selector, .week-title, .tracker-title {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
   }
 </style>
 </head>

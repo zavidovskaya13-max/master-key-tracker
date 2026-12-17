@@ -140,9 +140,12 @@
     border: 1.5px solid var(--sky-blue);
     background-color: var(--bg-cream);
     color: var(--text-main);
-    font-size: 0.95rem;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
   }
 
   /* Main Card */
@@ -354,49 +357,63 @@
   }
 
   .day-btn {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
     background-color: var(--white);
     border: 2px solid var(--sky-blue);
-    border-radius: 10px;
-    padding: 10px 4px;
-    text-align: center;
+    border-radius: 4px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.2s;
     user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .day-btn .day-name {
     display: block;
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-bottom: 4px;
+    text-align: center;
+    width: 100%;
     color: var(--text-main);
+    font-size: 0.75rem;
+    line-height: 20px;
   }
 
   .day-btn .day-check {
-    display: inline-block;
-    max-width: 22px;
-    width: 22px;
-    line-height: 20px;
-    border-radius: 6px;
-    border: 1.5px solid var(--sea-border);
-    font-size: 0.9rem;
-    color: transparent;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--sea-border);
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
   }
 
-  .day-btn.done {
-    background-color: var(--sky-blue);
-    border-color: var(--sky-dark);
+  .day-btn.done .day-check {
+    background-color: #7a9e9f;
+    border-color: #7a9e9f;
+  }
+
+  .day-btn.done .day-check::after {
+    content: '';
+    width: 10px;
+    height: 6px;
+    border-left: 3px solid #ffffff;
+    border-bottom: 3px solid #ffffff;
+    transform: rotate(45deg);
+    position: absolute;
+  }
+
+  .day-btn .day-name {
+    display: block;
+    text-align: center;
+    width: 100%;
+    color: var(--text-main);
+    font-size: 0.75rem;
   }
 
   .day-btn.done .day-name {
     color: var(--white);
-  }
-
-  .day-btn.done .day-check {
-    background-color: var(--sand-light);
-    border-color: var(--sand-border);
-    color: #4a3b28;
-    font-weight: bold;
   }
 
   /* Notes */
